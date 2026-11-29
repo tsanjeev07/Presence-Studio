@@ -1,5 +1,12 @@
-const { invoke } = window.__TAURI__.core;
+﻿const { invoke } = window.__TAURI__.core;
 const REQUIRE_LICENSE = false; // Flip to true before compiling buyer builds
+
+const ACTIVITY_HEADERS = {
+  playing: "PLAYING A GAME",
+  listening: "LISTENING TO",
+  watching: "WATCHING",
+  competing: "COMPETING IN",
+};
 
 let config = null;
 let selectedTimerMode = "elapsed";
@@ -33,7 +40,18 @@ function updateStatusPill(status) {
 }
 
 function readFormPresence() {
+  const rawSize = parseInt($("party-size").value, 10);
+  const rawMax = parseInt($("party-max").value, 10);
+  const validParty =
+    !Number.isNaN(rawSize) &&
+    !Number.isNaN(rawMax) &&
+    rawSize > 0 &&
+    rawMax >= rawSize;
+
   return {
+    activity_type: $("activity-type").value || "playing",
+    party_size: validParty ? rawSize : null,
+    party_max: validParty ? rawMax : null,
     details: $("details").value.trim(),
     state: $("state").value.trim(),
     timer_mode: selectedTimerMode,
@@ -54,6 +72,9 @@ function readFormPresence() {
 }
 
 function fillForm(p) {
+  $("activity-type").value = p.activity_type || "playing";
+  $("party-size").value = p.party_size ?? "";
+  $("party-max").value = p.party_max ?? "";
   $("details").value = p.details || "";
   $("state").value = p.state || "";
   setTimerMode(p.timer_mode || "elapsed");
@@ -88,11 +109,16 @@ function formatClock(totalSec) {
 function updatePreview() {
   const p = readFormPresence();
 
+  $("prev-header").textContent = ACTIVITY_HEADERS[p.activity_type] || "PLAYING A GAME";
+
   $("prev-details").textContent = p.details;
   $("prev-details").classList.toggle("hidden", !p.details);
 
-  $("prev-state").textContent = p.state;
-  $("prev-state").classList.toggle("hidden", !p.state);
+  const partySuffix =
+    p.party_size && p.party_max ? ` (${p.party_size} of ${p.party_max})` : "";
+  const stateLine = `${p.state}${partySuffix}`.trim();
+  $("prev-state").textContent = stateLine;
+  $("prev-state").classList.toggle("hidden", !stateLine);
 
   // Timer line
   const timerEl = $("prev-timer");
@@ -191,7 +217,7 @@ function renderRules() {
 
     const arrow = document.createElement("span");
     arrow.className = "rule-arrow";
-    arrow.textContent = "?";
+    arrow.textContent = "→";
 
     const pr = document.createElement("span");
     pr.className = "rule-preset";
@@ -199,7 +225,7 @@ function renderRules() {
 
     const del = document.createElement("button");
     del.className = "rule-del";
-    del.textContent = "�";
+    del.textContent = "×";
     del.onclick = async () => {
       config.auto_rules.splice(idx, 1);
       await invoke("save_app_config", { config });
@@ -269,6 +295,7 @@ async function boot() {
   document.querySelectorAll(".left-panel input").forEach((inp) => {
     inp.addEventListener("input", updatePreview);
   });
+  $("activity-type").addEventListener("change", updatePreview);
 
   document.querySelectorAll("#timer-group button").forEach((btn) => {
     btn.onclick = () => setTimerMode(btn.dataset.mode);
@@ -295,7 +322,10 @@ async function boot() {
   $("btn-save-preset").onclick = async () => {
     const name = prompt("Enter a name for this preset:");
     if (!name || !name.trim()) return;
-    const id = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3);
+    const id =
+      name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") +
+      "-" +
+      Date.now().toString().slice(-3);
     config.presets.push({ id, name: name.trim(), presence: readFormPresence() });
     await invoke("save_app_config", { config });
     renderPresets();
@@ -358,7 +388,9 @@ async function boot() {
   $("btn-cancel-appid").onclick = () => $("modal-appid").classList.add("hidden");
 
   $("btn-dev-portal").onclick = async () => {
-    await invoke("plugin:opener|open_url", { url: "https://discord.com/developers/applications" });
+    await invoke("plugin:opener|open_url", {
+      url: "https://discord.com/developers/applications",
+    });
   };
 
   $("btn-save-appid").onclick = async () => {

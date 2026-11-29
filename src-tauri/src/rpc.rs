@@ -43,13 +43,31 @@ impl RpcManager {
     }
 
     fn build_activity(data: &PresenceData) -> activity::Activity<'_> {
-        let mut act = activity::Activity::new();
+        let kind = match data.activity_type.as_str() {
+            "listening" => activity::ActivityType::Listening,
+            "watching" => activity::ActivityType::Watching,
+            "competing" => activity::ActivityType::Competing,
+            _ => activity::ActivityType::Playing,
+        };
+
+        let mut act = activity::Activity::new().activity_type(kind);
 
         if !data.details.trim().is_empty() {
             act = act.details(data.details.trim());
         }
         if !data.state.trim().is_empty() {
             act = act.state(data.state.trim());
+        }
+
+        // Party / Squad Size (e.g. 2 of 4)
+        if let (Some(size), Some(max)) = (data.party_size, data.party_max) {
+            if size > 0 && max >= size {
+                act = act.party(
+                    activity::Party::new()
+                        .id("presence-studio-party")
+                        .size([size, max]),
+                );
+            }
         }
 
         // Timestamps

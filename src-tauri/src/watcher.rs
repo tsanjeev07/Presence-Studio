@@ -55,12 +55,7 @@ pub fn spawn_auto_switch_watcher(state: Arc<AppState>) {
                             && !r.keyword.trim().is_empty()
                             && title_lower.contains(&r.keyword.trim().to_lowercase())
                     })
-                    .and_then(|rule| {
-                        cfg.presets
-                            .iter()
-                            .find(|p| p.id == rule.preset_id)
-                            .cloned()
-                    });
+                    .and_then(|rule| cfg.presets.iter().find(|p| p.id == rule.preset_id).cloned());
 
                 (cfg.app_id.clone(), matched, cfg.active_presence.clone())
             };

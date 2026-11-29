@@ -12,7 +12,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <h1>Presence Studio</h1>
-        <span class="ver">v1.0</span>
+        <span class="ver">v1.1</span>
       </div>
 
       <div id="status-pill" class="status-pill waiting">
@@ -41,6 +41,27 @@
           <button id="btn-open-appid" class="btn-secondary" title="Configure Discord Application ID">App ID</button>
         </div>
 
+        <!-- Activity Type & Party / Squad Size -->
+        <div class="grid-activity">
+          <div class="field">
+            <label for="activity-type">Activity Type</label>
+            <select id="activity-type">
+              <option value="playing">Playing</option>
+              <option value="listening">Listening to</option>
+              <option value="watching">Watching</option>
+              <option value="competing">Competing in</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="party-size">Squad Size</label>
+            <input id="party-size" type="number" min="1" max="99" placeholder="e.g. 2" />
+          </div>
+          <div class="field">
+            <label for="party-max">Max Squad</label>
+            <input id="party-max" type="number" min="1" max="99" placeholder="e.g. 4" />
+          </div>
+        </div>
+
         <!-- Text Fields -->
         <div class="grid-2">
           <div class="field">
@@ -49,7 +70,7 @@
           </div>
           <div class="field">
             <label for="state">State (Line 2)</label>
-            <input id="state" type="text" maxlength="128" placeholder="Squads • 3/4 Alive" />
+            <input id="state" type="text" maxlength="128" placeholder="Squads • Open Mic" />
           </div>
         </div>
 
@@ -104,7 +125,7 @@
         <div class="panel preview-panel">
           <div class="panel-title">LIVE DISCORD PREVIEW</div>
           <div class="discord-card">
-            <div class="dc-header">PLAYING A GAME</div>
+            <div id="prev-header" class="dc-header">PLAYING A GAME</div>
             <div class="dc-body">
               <div class="dc-art">
                 <img id="prev-large-img" class="dc-large hidden" alt="" />

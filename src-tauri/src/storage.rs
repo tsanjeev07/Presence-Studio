@@ -3,6 +3,10 @@ use std::fs;
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
+fn default_activity_type() -> String {
+    "playing".into()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct PresenceButton {
     pub label: String,
@@ -11,6 +15,12 @@ pub struct PresenceButton {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PresenceData {
+    #[serde(default = "default_activity_type")]
+    pub activity_type: String, // "playing" | "listening" | "watching" | "competing"
+    #[serde(default)]
+    pub party_size: Option<i32>,
+    #[serde(default)]
+    pub party_max: Option<i32>,
     pub details: String,
     pub state: String,
     pub timer_mode: String, // "none" | "elapsed" | "countdown"
@@ -26,6 +36,9 @@ pub struct PresenceData {
 impl Default for PresenceData {
     fn default() -> Self {
         Self {
+            activity_type: default_activity_type(),
+            party_size: None,
+            party_max: None,
             details: "Grinding Ranked".into(),
             state: "In Lobby • Open Mic".into(),
             timer_mode: "elapsed".into(),
@@ -83,6 +96,9 @@ impl Default for AppConfig {
                     id: "editing".into(),
                     name: "Editing Videos".into(),
                     presence: PresenceData {
+                        activity_type: default_activity_type(),
+                        party_size: None,
+                        party_max: None,
                         details: "Cutting Highlights".into(),
                         state: "Rendering Timeline".into(),
                         timer_mode: "elapsed".into(),
