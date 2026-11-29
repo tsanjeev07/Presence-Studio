@@ -1,0 +1,170 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Presence Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Presence Studio</h1>
+        <span class="ver">v1.0</span>
+      </div>
+
+      <div id="status-pill" class="status-pill waiting">
+        <span class="dot"></span>
+        <span id="status-text">Waiting for Discord</span>
+      </div>
+
+      <div class="top-controls">
+        <label class="toggle-wrap" title="Launch silently in system tray on Windows boot">
+          <span>Start with Windows</span>
+          <input type="checkbox" id="autostart-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Controls -->
+      <section class="panel left-panel">
+        <!-- Preset Bar -->
+        <div class="row preset-row">
+          <select id="preset-select" title="Load a saved preset"></select>
+          <button id="btn-save-preset" class="btn-secondary" title="Save current fields as preset">+ Save</button>
+          <button id="btn-del-preset" class="btn-secondary danger-hover" title="Delete selected preset">Del</button>
+          <button id="btn-open-appid" class="btn-secondary" title="Configure Discord Application ID">App ID</button>
+        </div>
+
+        <!-- Text Fields -->
+        <div class="grid-2">
+          <div class="field">
+            <label for="details">Details (Line 1)</label>
+            <input id="details" type="text" maxlength="128" placeholder="Playing Custom Scrims" />
+          </div>
+          <div class="field">
+            <label for="state">State (Line 2)</label>
+            <input id="state" type="text" maxlength="128" placeholder="Squads • 3/4 Alive" />
+          </div>
+        </div>
+
+        <!-- Timer Mode -->
+        <div class="row timer-row">
+          <label class="inline-label">Timer</label>
+          <div class="segmented" id="timer-group">
+            <button type="button" data-mode="none">None</button>
+            <button type="button" data-mode="elapsed" class="active">Elapsed</button>
+            <button type="button" data-mode="countdown">Countdown</button>
+          </div>
+          <div id="countdown-wrap" class="countdown-wrap hidden">
+            <input id="countdown-minutes" type="number" min="1" max="1440" value="30" />
+            <span>min</span>
+          </div>
+        </div>
+
+        <!-- Images (External URLs / GIFs supported) -->
+        <div class="section-label">Images (Direct PNG / GIF / WebP URLs or Portal Asset Keys)</div>
+        <div class="grid-img">
+          <input id="large-image" type="text" placeholder="Large Image / GIF URL" />
+          <input id="large-text" type="text" maxlength="128" placeholder="Large hover tooltip" />
+        </div>
+        <div class="grid-img">
+          <input id="small-image" type="text" placeholder="Small Badge URL (optional)" />
+          <input id="small-text" type="text" maxlength="128" placeholder="Badge hover tooltip" />
+        </div>
+
+        <!-- Clickable Buttons -->
+        <div class="section-label">Clickable Profile Buttons (Max 2)</div>
+        <div class="grid-btn">
+          <input id="btn1-label" type="text" maxlength="32" placeholder="Button 1 Label" />
+          <input id="btn1-url" type="text" placeholder="https://youtube.com/..." />
+        </div>
+        <div class="grid-btn">
+          <input id="btn2-label" type="text" maxlength="32" placeholder="Button 2 Label" />
+          <input id="btn2-url" type="text" placeholder="https://discord.gg/..." />
+        </div>
+        <p class="hint">Discord hides RPC buttons from your own view—friends & server members see and click them.</p>
+
+        <!-- Bottom Action Bar -->
+        <div class="action-bar">
+          <button id="btn-apply" class="btn-primary">Apply & Update</button>
+          <button id="btn-clear" class="btn-secondary">Clear / Pause</button>
+          <span id="toast" class="toast"></span>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Preview & Auto-Switch Rules -->
+      <section class="right-col">
+        <!-- Live Discord Card Preview -->
+        <div class="panel preview-panel">
+          <div class="panel-title">LIVE DISCORD PREVIEW</div>
+          <div class="discord-card">
+            <div class="dc-header">PLAYING A GAME</div>
+            <div class="dc-body">
+              <div class="dc-art">
+                <img id="prev-large-img" class="dc-large hidden" alt="" />
+                <div id="prev-large-fallback" class="dc-large fallback">PS</div>
+                <img id="prev-small-img" class="dc-small hidden" alt="" />
+              </div>
+              <div class="dc-info">
+                <div class="dc-app-name">Your Discord App Name</div>
+                <div id="prev-details" class="dc-line">Grinding Ranked</div>
+                <div id="prev-state" class="dc-line muted">In Lobby • Open Mic</div>
+                <div id="prev-timer" class="dc-line muted">00:00 elapsed</div>
+              </div>
+            </div>
+            <div id="prev-buttons" class="dc-buttons"></div>
+          </div>
+        </div>
+
+        <!-- Auto-Switch Rules -->
+        <div class="panel rules-panel">
+          <div class="panel-title">AUTO-SWITCH RULES <span class="sub">Matches active window title</span></div>
+          <div class="rule-add">
+            <input id="rule-keyword" type="text" placeholder="Window e.g. YouTube, GTA5" />
+            <select id="rule-preset"></select>
+            <button id="btn-add-rule" class="btn-secondary">+</button>
+          </div>
+          <div id="rules-list" class="rules-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Onboarding / App ID Modal -->
+    <div id="modal-appid" class="modal hidden">
+      <div class="modal-card">
+        <h2>Connect Your Discord App ID</h2>
+        <ol class="steps">
+          <li>Open the <button type="button" id="btn-dev-portal" class="link-btn">Discord Developer Portal</button> and click <strong>New Application</strong>.</li>
+          <li>Name it whatever bold title you want shown at the top of your Discord profile.</li>
+          <li>Copy the <strong>Application ID</strong> from General Information and paste it below.</li>
+        </ol>
+        <input id="input-appid" type="text" placeholder="e.g. 1234567890123456789" />
+        <div class="modal-actions">
+          <button id="btn-cancel-appid" class="btn-secondary">Cancel</button>
+          <button id="btn-save-appid" class="btn-primary">Save & Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offline License Gate Modal (Optional for ₹199 Buyers) -->
+    <div id="modal-license" class="modal hidden">
+      <div class="modal-card">
+        <h2>Activate Presence Studio</h2>
+        <p class="modal-desc">Enter your activation key to unlock Presence Studio on this PC.</p>
+        <input id="input-license" type="text" placeholder="PS-XXXX-XXXX" />
+        <p id="license-error" class="error-text hidden">Invalid activation key. Double-check and try again.</p>
+        <div class="modal-actions">
+          <button id="btn-activate" class="btn-primary">Unlock App</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>

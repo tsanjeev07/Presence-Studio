@@ -1,0 +1,59 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Node & Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Rust & Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Local secrets & private scripts
+.env
+.env.*
+config.json
+keygen.js
+
+# Editors (VS Code & Visual Studio)
+.vs/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.user
+*.ntvs*
+*.njsproj
+*.sln
+
+# Windows / OS files
+Thumbs.db
+desktop.ini
+.DS_Store
